@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1820">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="把薄荷色的小女孩组成你的 3D 星愿装置。拖拽、布置、写下祝福。">
+<title>薄荷星愿树 · MochiTree</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+ <div class="identity">
+  <svg aria-hidden="true" viewBox="0 0 46 46" class="mark"><rect x="1" y="1" width="44" height="44" rx="16" fill="#162e2c" stroke="#3c6255"/><path d="M23 10c.8 8 4.3 12.2 12 13-7.7.8-11.2 5-12 13-.8-8-4.3-12.2-12-13 7.7-.8 11.2-5 12-13Z" fill="#baf7d7"/><circle cx="33" cy="13" r="2" fill="#f4cf9d"/><circle cx="12" cy="33" r="1.6" fill="#baf7d7"/></svg>
+  <div><div class="product">MochiTree <span>薄荷星愿树</span></div><div class="edition">可触摸的 3D 星愿装置</div></div>
+ </div>
+ <div class="header-actions">
+  <button type="button" class="button quiet" data-action="card-compose" title="写祝福"><span aria-hidden="true">✎</span><span>写卡片</span></button>
+  <button type="button" class="button quiet" data-action="card-read" title="读祝福"><span aria-hidden="true">✧</span><span>读卡片</span><span id="notes-badge" class="notes-badge" aria-hidden="true">4</span></button>
+  <button type="button" class="button quiet" id="open-panel" title="装置工作台" aria-label="装置工作台" aria-expanded="false" aria-controls="studio"><span aria-hidden="true">☷</span><span>工作台</span></button>
+  <button type="button" class="button quiet" data-action="mic" aria-pressed="false" title="麦克风微风"><span aria-hidden="true">≋</span><span>吹风</span></button>
+  <button type="button" class="button quiet" data-action="camera" aria-pressed="false" title="手势"><span aria-hidden="true">✋</span><span>手势</span></button>
+  <button type="button" class="button quiet" data-action="image-open" title="上传图片"><span aria-hidden="true">▧</span><span>图片</span></button>
+  <button type="button" class="button quiet" data-action="png" title="截图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h3l1.5-2h5L16 8h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13.5" r="3"/></svg><span>截图</span></button>
+  <button type="button" class="button quiet" data-action="sound-toggle" aria-pressed="false" title="音效"><span aria-hidden="true">♪</span><span>音效</span></button>
+  <button type="button" class="button primary" data-action="share" title="分享"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a3.7 3.7 0 0 0 5.3 0l3.4-3.4a3.7 3.7 0 0 0-5.3-5.3l-1.8 1.8m2.4 4.9a3.7 3.7 0 0 0-5.3 0l-3.4 3.4a3.7 3.7 0 0 0 5.3 5.3l1.8-1.8"/></svg><span>分享</span></button>
+ </div>
+</header>
+<main class="workspace">
+ <section class="scene" aria-label="可拖拽的实时 3D 场景">
+  <canvas id="stage" tabindex="0" aria-label="3D 场景：拖动角色使其弹动，拖动空白处旋转，滚轮或双指缩放"></canvas>
+  <div class="stage-label" id="island">
+   <div class="island-head"><div><span class="stage-kicker"><i></i> LIVE 3D</span><span class="count-label"><span id="stage-count">64</span> 个小女孩</span></div><button type="button" class="button quiet icon-button" data-action="zen" aria-pressed="false" title="折叠装置界面" aria-label="折叠装置界面">−</button></div>
+   <div class="island-body"><h1 id="scene-name">圣诞树</h1><div id="island-layout"></div><div class="island-actions"><button type="button" class="button glass" data-action="domino">多米诺</button><button type="button" class="button glass" data-action="gather" aria-pressed="false">围炉</button></div></div>
+  </div>
+  <div id="side-palette" class="side-palette" aria-label="场景配色"></div>
+  <div class="mechanism" aria-label="生成角色">
+   <button type="button" class="lever" data-action="lever" aria-label="拉动摇杆" title="拉动摇杆"><span class="lever-top"></span><span class="lever-stem"></span><span class="lever-base"></span></button>
+   <button type="button" class="button glass" data-action="add" data-amount="1" aria-label="添加一个小女孩" title="添加一个">+1</button>
+   <button type="button" class="button glass" data-action="add" data-amount="10" aria-label="连续添加十个小女孩" title="连续添加十个">+10</button>
+  </div>
+  <div class="hearth" id="hearth" hidden><span>围炉 · <b id="hearth-seats">12</b>/12 就座</span><button type="button" class="button" data-action="cheers">干杯</button><button type="button" class="button" data-action="seat-view">第一视角</button><button type="button" class="button" data-action="gather">返回</button></div>
+  <div class="gesture-monitor" id="gesture-monitor" hidden>
+   <video id="gesture-video" playsinline autoplay muted aria-label="手势摄像头预览"></video>
+   <div id="gesture-status" class="gesture-status" role="status"></div>
+  </div>
+  <div class="stage-dock">
+   <div class="stage-tip">拖角色使其回弹 <b>·</b> 拖空白旋转 <b>·</b> 双指或滚轮缩放</div>
+   <nav class="bottom-tray" id="bottom-tray" aria-label="快速场景设置"></nav>
+  </div>
+ </section>
+ <aside class="studio" id="studio" data-open="false" aria-label="装置设置">
+  <div class="studio-heading">
+   <div><div class="section-kicker">INSTALLATION STUDIO</div><h2>装置工作台</h2></div>
+   <button type="button" class="button icon-button quiet" id="close-panel" aria-label="收起设置">×</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="设置分组">
+   <button type="button" role="tab" id="tab-scene" data-tab="scene" aria-controls="panel-scene" aria-selected="true">场景</button>
+   <button type="button" role="tab" id="tab-character" data-tab="character" aria-controls="panel-character" aria-selected="false" tabindex="-1">角色</button>
+   <button type="button" role="tab" id="tab-motion" data-tab="motion" aria-controls="panel-motion" aria-selected="false" tabindex="-1">动效</button>
+   <button type="button" role="tab" id="tab-card" data-tab="card" aria-controls="panel-card" aria-selected="false" tabindex="-1">祝福卡</button>
+  </nav>
+  <div class="studio-body">
+   <section class="panel" role="tabpanel" id="panel-scene" aria-labelledby="tab-scene"></section>
+   <section class="panel" role="tabpanel" id="panel-character" aria-labelledby="tab-character" hidden></section>
+   <section class="panel" role="tabpanel" id="panel-motion" aria-labelledby="tab-motion" hidden></section>
+   <section class="panel" role="tabpanel" id="panel-card" aria-labelledby="tab-card" hidden></section>
+  </div>
+  <div class="studio-footer"><button type="button" class="button quiet" data-action="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 1 1 1.5 5M5 5v6h6"/></svg>重置装置</button><span>所有操作均在本机处理</span></div>
+ </aside>
+</main>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
